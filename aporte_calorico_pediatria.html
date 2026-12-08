@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aporte Calórico &amp; Nutrição Parenteral Pediátrica</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #1a56db;
+      --primary-hover: #1e429f;
+      --primary-soft: #ebf5ff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #d1d5db;
+      --success: #047857;
+      --success-bg: #ecfdf5;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); }
+    .container { max-width: 960px; margin: 0 auto; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 16px; }
+    header h1 { font-size: 1.35rem; margin: 0; color: var(--primary); }
+    header p { margin: 2px 0 0; font-size: 0.85rem; color: var(--muted); }
+    .card { background: var(--card); border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+    .card-title { font-size: 0.95rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: #374151; margin: 0 0 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .config-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+    .cfg-group label { display: block; font-size: 0.78rem; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip-btn {
+      border: 1px solid var(--border); background: #f9fafb; color: #374151;
+      padding: 6px 10px; border-radius: 8px; font-size: 0.82rem; font-weight: 600;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .chip-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .chip-btn.active { background: var(--primary); border-color: var(--primary); color: #ffffff; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.86rem; font-weight: 600; margin-bottom: 4px; }
+    .field label span.unit { font-weight: 500; color: var(--muted); font-size: 0.78rem; }
+    input[type="number"] {
+      width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px;
+      font-size: 1rem; font-weight: 600; color: var(--text); background: #fff;
+    }
+    input[type="number"]:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(26,86,219,0.15); }
+    input[readonly] { background: var(--primary-soft); border-color: #93c5fd; color: var(--primary-hover); }
+    .ref { font-size: 0.75rem; color: var(--muted); margin-top: 3px; }
+    .summary-pill {
+      background: var(--primary-soft); border: 1px solid #bfdbfe; border-radius: 10px;
+      padding: 10px 12px; margin-top: 8px; font-size: 0.85rem; color: #1e3a8a;
+    }
+    .summary-pill strong { font-size: 0.95rem; }
+    .alert { padding: 11px 14px; border-radius: 10px; font-size: 0.86rem; margin-bottom: 14px; display: none; }
+    .alert.danger { background: var(--danger-bg); border: 1px solid #fecaca; color: var(--danger); display: block; }
+    .alert.warn { background: var(--warn-bg); border: 1px solid #fde68a; color: var(--warn); display: block; }
+    .res-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; }
+    .res-box { border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px; background: #f9fafb; }
+    .res-box .lbl { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
+    .res-box .val { font-size: 1.15rem; font-weight: 800; color: var(--text); margin-top: 2px; }
+    .res-box.highlight { background: var(--success-bg); border-color: #a7f3d0; }
+    .res-box.highlight .val { color: var(--success); }
+    .copy-box {
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px;
+      padding: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85rem; white-space: pre-wrap; line-height: 1.45; color: #0f172a;
+    }
+    .copy-btn {
+      background: var(--primary); color: #fff; border: none; border-radius: 8px;
+      padding: 6px 12px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+    }
+    .copy-btn:hover { background: var(--primary-hover); }
+    .metrics-bar { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; font-size: 0.82rem; color: #374151; }
+    .metrics-bar span { background: #f3f4f6; padding: 5px 10px; border-radius: 6px; font-weight: 600; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>Calculadora de Aporte Calórico &amp; Hidratação Pediátrica</h1>
+      <p>Conversão Holliday-Segar (100-50-20) com desconto de volume EV previsto em 24h</p>
+    </div>
+    <button type="button" class="chip-btn" onclick="resetarFormulario()">Limpar / Zerar</button>
+  </header>
+
+  <!-- CONFIGURAÇÕES DE CONCENTRAÇÃO -->
+  <div class="card">
+    <div class="card-title">Concentrações das Soluções &amp; Diluente Base</div>
+    <div class="config-grid">
+      <div class="cfg-group">
+        <label>Sódio (NaCl)</label>
+        <div class="btn-group" data-group="nacl">
+          <button type="button" class="chip-btn" data-val="1.71" data-label="NaCl 10%">10% (1,71)</button>
+          <button type="button" class="chip-btn active" data-val="3.42" data-label="NaCl 20%">20% (3,42)</button>
+        </div>
+      </div>
+      <div class="cfg-group">
+        <label>Potássio (KCl)</label>
+        <div class="btn-group" data-group="kcl">
+          <button type="button" class="chip-btn" data-val="1.34" data-label="KCl 10%">10% (1,34)</button>
+          <button type="button" class="chip-btn" data-val="2.01" data-label="KCl 15%">15% (2,01)</button>
+          <button type="button" class="chip-btn active" data-val="2.56" data-label="KCl 19,1%">19,1% (2,56)</button>
+        </div>
+      </div>
+      <div class="cfg-group">
+        <label>Cálcio (Gluconato)</label>
+        <div class="btn-group" data-group="ca">
+          <button type="button" class="chip-btn active" data-val="100" data-label="Gluc. Ca 10%">10% (100 mg/mL)</button>
+        </div>
+      </div>
+      <div class="cfg-group">
+        <label>Magnésio (MgSO4)</label>
+        <div class="btn-group" data-group="mg">
+          <button type="button" class="chip-btn active" data-val="0.81" data-label="MgSO4 10%">10% (0,81)</button>
+          <button type="button" class="chip-btn" data-val="2.03" data-label="MgSO4 25%">25% (2,03)</button>
+          <button type="button" class="chip-btn" data-val="4.05" data-label="MgSO4 50%">50% (4,05)</button>
+        </div>
+      </div>
+      <div class="cfg-group">
+        <label>Glicose Hipertônica</label>
+        <div class="btn-group" data-group="gh">
+          <button type="button" class="chip-btn active" data-val="0.50" data-label="GH 50%">GH 50%</button>
+          <button type="button" class="chip-btn" data-val="0.25" data-label="GH 25%">GH 25%</button>
+          <button type="button" class="chip-btn" data-val="0.10" data-label="SG 10%">SG 10%</button>
+        </div>
+      </div>
+      <div class="cfg-group">
+        <label>Soro Base (Diluente)</label>
+        <div class="btn-group" data-group="base">
+          <button type="button" class="chip-btn active" data-val="0.05" data-label="SG 5%">SG 5%</button>
+          <button type="button" class="chip-btn" data-val="0" data-label="AD / SF 0,9%">AD ou SF 0,9% (0%)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ENTRADAS PRINCIPAIS -->
+  <div class="grid-2">
+    <!-- BLOCO 1: HOLLIDAY-SEGAR -->
+    <div class="card">
+      <div class="card-title">1. Peso &amp; Volume EV Previsto (24h)</div>
+      <div class="field">
+        <label for="pesoReal">Peso Real do Paciente <span class="unit">kg</span></label>
+        <input type="number" id="pesoReal" step="0.1" min="0.5" value="8" oninput="aoMudarHolliday()">
+        <div class="btn-group" style="margin-top:6px;" id="pesoPresets">
+          <button type="button" class="chip-btn" data-peso="1">1 kg</button>
+          <button type="button" class="chip-btn" data-peso="2">2 kg</button>
+          <button type="button" class="chip-btn" data-peso="3">3 kg</button>
+          <button type="button" class="chip-btn" data-peso="5">5 kg</button>
+          <button type="button" class="chip-btn active" data-peso="8">8 kg</button>
+          <button type="button" class="chip-btn" data-peso="10">10 kg</button>
+          <button type="button" class="chip-btn" data-peso="15">15 kg</button>
+          <button type="button" class="chip-btn" data-peso="20">20 kg</button>
+          <button type="button" class="chip-btn" data-peso="25">25 kg</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="evTotal">Somatório EV Previsto nas Próx. 24h <span class="unit">mL/dia</span></label>
+        <input type="number" id="evTotal" step="1" min="0" value="180" oninput="aoMudarHolliday()">
+        <div class="ref">Soma de diluições de ATB, medicações intermitentes e infusões contínuas em 24h</div>
+      </div>
+
+      <div class="field">
+        <label for="metaHidrica">Meta Hídrica de Holliday-Segar <span class="unit">% (padrão 100)</span></label>
+        <input type="number" id="metaHidrica" step="5" min="10" max="200" value="100" oninput="aoMudarHolliday()">
+        <div class="btn-group" style="margin-top:6px;" id="metaPresets">
+          <button type="button" class="chip-btn" data-meta="60">60%</button>
+          <button type="button" class="chip-btn" data-meta="70">70%</button>
+          <button type="button" class="chip-btn" data-meta="80">80%</button>
+          <button type="button" class="chip-btn active" data-meta="100">100% (Padrão)</button>
+          <button type="button" class="chip-btn" data-meta="120">120%</button>
+        </div>
+      </div>
+
+      <div class="summary-pill" id="resumoHolliday">
+        Peso Calórico Holliday: <strong>8,0</strong> | Basal 100%: <strong>800 mL</strong> | Já coberto por EV: <strong>22,5</strong>
+      </div>
+    </div>
+
+    <!-- BLOCO 2: DOSES E ELETRÓLITOS -->
+    <div class="card">
+      <div class="card-title">2. Doses da Calculadora (Prescribe)</div>
+      <div class="field">
+        <label for="taxaResidual">Taxa Hídrica Residual (OH) <span class="unit">mL/100kcal/d</span></label>
+        <input type="number" id="taxaResidual" step="0.1" value="77.5" oninput="calcularSolucao()">
+        <div class="ref">Calculado: Meta Hídrica &minus; (Volume EV 24h &divide; Peso Calórico)</div>
+      </div>
+
+      <div class="grid-2" style="gap:10px;">
+        <div class="field">
+          <label for="vig">VIG <span class="unit">mg/100kcal/min</span></label>
+          <input type="number" id="vig" step="0.5" min="0" value="4" oninput="calcularSolucao()">
+          <div class="ref">Ref: 4 a 6 (máx. 12)</div>
+        </div>
+        <div class="field">
+          <label for="naDose">Sódio (Na) <span class="unit">mEq/100kcal/d</span></label>
+          <input type="number" id="naDose" step="0.5" min="0" value="2" oninput="calcularSolucao()">
+          <div class="ref">Ref: 2 a 3 mEq/100kcal/d</div>
+        </div>
+        <div class="field">
+          <label for="kDose">Potássio (K) <span class="unit">mEq/100kcal/d</span></label>
+          <input type="number" id="kDose" step="0.5" min="0" value="1" oninput="calcularSolucao()">
+          <div class="ref">Ref: 1 a 2 mEq/100kcal/d</div>
+        </div>
+        <div class="field">
+          <label for="caDose">Cálcio (Ca) <span class="unit">mg/100kcal/d</span></label>
+          <input type="number" id="caDose" step="10" min="0" value="0" oninput="calcularSolucao()">
+          <div class="ref">Ref: 100 a 200 mg/100kcal/d</div>
+        </div>
+        <div class="field">
+          <label for="mgDose">Magnésio (Mg) <span class="unit">mEq/100kcal/d</span></label>
+          <input type="number" id="mgDose" step="0.05" min="0" value="0" oninput="calcularSolucao()">
+          <div class="ref">Ref: 0,25 a 0,5 mEq/100kcal/d</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ALERTAS -->
+  <div id="alertaBox" class="alert"></div>
+
+  <!-- RESULTADOS EM VOLUME -->
+  <div class="card">
+    <div class="card-title">3. Composição da Solução (24 horas)</div>
+    <div class="res-grid">
+      <div class="res-box">
+        <div class="lbl" id="lblBase">Soro Base (SG 5%)</div>
+        <div class="val" id="volBase">0 mL</div>
+      </div>
+      <div class="res-box">
+        <div class="lbl" id="lblGh">Glicose (GH 50%)</div>
+        <div class="val" id="volGh">0 mL</div>
+      </div>
+      <div class="res-box">
+        <div class="lbl" id="lblNa">Sódio (NaCl 20%)</div>
+        <div class="val" id="volNa">0 mL</div>
+      </div>
+      <div class="res-box">
+        <div class="lbl" id="lblK">Potássio (KCl 19,1%)</div>
+        <div class="val" id="volK">0 mL</div>
+      </div>
+      <div class="res-box">
+        <div class="lbl" id="lblCa">Cálcio (Gluc. Ca 10%)</div>
+        <div class="val" id="volCa">0 mL</div>
+      </div>
+      <div class="res-box">
+        <div class="lbl" id="lblMg">Magnésio (MgSO4 10%)</div>
+        <div class="val" id="volMg">0 mL</div>
+      </div>
+      <div class="res-box highlight">
+        <div class="lbl">Volume Total Bolsa</div>
+        <div class="val" id="volTotal">0 mL</div>
+      </div>
+      <div class="res-box highlight">
+        <div class="lbl">Vazão em BIC (24h)</div>
+        <div class="val" id="vazaoBic">0 mL/h</div>
+      </div>
+    </div>
+
+    <div class="metrics-bar" id="metricasExtras"></div>
+  </div>
+
+  <!-- BLOCOS COPIA E COLA -->
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">
+        <span>Prescrição (Copia e Cola)</span>
+        <button type="button" class="copy-btn" onclick="copiarTexto('txtPrescricao', this)">Copiar</button>
+      </div>
+      <div class="copy-box" id="txtPrescricao"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">
+        <span>Parâmetros Utilizados</span>
+        <button type="button" class="copy-btn" onclick="copiarTexto('txtParametros', this)">Copiar</button>
+      </div>
+      <div class="copy-box" id="txtParametros"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const state = {
+    nacl: { val: 3.42, label: 'NaCl 20%' },
+    kcl:  { val: 2.56, label: 'KCl 19,1%' },
+    ca:   { val: 100,  label: 'Gluc. Ca 10%' },
+    mg:   { val: 0.81, label: 'MgSO4 10%' },
+    gh:   { val: 0.50, label: 'GH 50%' },
+    base: { val: 0.05, label: 'SG 5%' }
+  };
+
+  function calcPesoCalorico(peso) {
+    if (isNaN(peso) || peso <= 0) return 0;
+    if (peso <= 10) return peso * 1.0;
+    if (peso <= 20) return 10 + (peso - 10) * 0.5;
+    return 15 + (peso - 20) * 0.2;
+  }
+
+  function fmt(n, dec = 1) {
+    if (!isFinite(n)) return '0';
+    return Number(n.toFixed(dec)).toString().replace('.', ',');
+  }
+
+  function aoMudarHolliday() {
+    const peso = parseFloat(document.getElementById('pesoReal').value) || 0;
+    const ev = parseFloat(document.getElementById('evTotal').value) || 0;
+    const meta = parseFloat(document.getElementById('metaHidrica').value) || 0;
+
+    document.querySelectorAll('#pesoPresets .chip-btn').forEach(b => {
+      b.classList.toggle('active', parseFloat(b.dataset.peso) === peso);
+    });
+    document.querySelectorAll('#metaPresets .chip-btn').forEach(b => {
+      b.classList.toggle('active', parseFloat(b.dataset.meta) === meta);
+    });
+
+    const pCal = calcPesoCalorico(peso);
+    const volBasal100 = pCal * 100;
+    const taxaEv = pCal > 0 ? (ev / pCal) : 0;
+    const residual = meta - taxaEv;
+
+    document.getElementById('taxaResidual').value = residual.toFixed(1);
+    document.getElementById('resumoHolliday').innerHTML =
+      `Peso Calórico Holliday: <strong>${fmt(pCal, 1)}</strong> | Basal 100%: <strong>${fmt(volBasal100, 0)} mL</strong> | Coberto por EV: <strong>${fmt(taxaEv, 1)}</strong>`;
+
+    calcularSolucao();
+  }
+
+  function calcularSolucao() {
+    const peso = parseFloat(document.getElementById('pesoReal').value) || 0;
+    const ev = parseFloat(document.getElementById('evTotal').value) || 0;
+    const meta = parseFloat(document.getElementById('metaHidrica').value) || 0;
+    const pCal = calcPesoCalorico(peso);
+
+    const oh = parseFloat(document.getElementById('taxaResidual').value) || 0;
+    const vig = parseFloat(document.getElementById('vig').value) || 0;
+    const na = parseFloat(document.getElementById('naDose').value) || 0;
+    const k = parseFloat(document.getElementById('kDose').value) || 0;
+    const ca = parseFloat(document.getElementById('caDose').value) || 0;
+    const mg = parseFloat(document.getElementById('mgDose').value) || 0;
+
+    const volTotal = pCal * oh;
+    const vNa = (pCal * na) / state.nacl.val;
+    const vK = (pCal * k) / state.kcl.val;
+    const vCa = (pCal * ca) / state.ca.val;
+    const vMg = (pCal * mg) / state.mg.val;
+    const vElet = vNa + vK + vCa + vMg;
+
+    const gGlicose = (vig * pCal * 1440) / 1000;
+    const cBase = state.base.val;
+    const cGh = state.gh.val;
+
+    let vGh = 0;
+    let vBase = 0;
+    if (cGh > cBase) {
+      vGh = (gGlicose - cBase * (volTotal - vElet)) / (cGh - cBase);
+      vBase = volTotal - vElet - vGh;
+    }
+
+    document.getElementById('lblBase').textContent = `Soro Base (${state.base.label})`;
+    document.getElementById('lblGh').textContent = `Glicose (${state.gh.label})`;
+    document.getElementById('lblNa').textContent = `Sódio (${state.nacl.label})`;
+    document.getElementById('lblK').textContent = `Potássio (${state.kcl.label})`;
+    document.getElementById('lblCa').textContent = `Cálcio (${state.ca.label})`;
+    document.getElementById('lblMg').textContent = `Magnésio (${state.mg.label})`;
+
+    document.getElementById('volBase').textContent = `${fmt(vBase, 1)} mL`;
+    document.getElementById('volGh').textContent = `${fmt(vGh, 1)} mL`;
+    document.getElementById('volNa').textContent = `${fmt(vNa, 1)} mL`;
+    document.getElementById('volK').textContent = `${fmt(vK, 1)} mL`;
+    document.getElementById('volCa').textContent = `${fmt(vCa, 1)} mL`;
+    document.getElementById('volMg').textContent = `${fmt(vMg, 1)} mL`;
+    document.getElementById('volTotal').textContent = `${fmt(volTotal, 0)} mL`;
+    document.getElementById('vazaoBic').textContent = `${fmt(volTotal / 24, 1)} mL/h`;
+
+    const concGlic = volTotal > 0 ? (gGlicose / volTotal) * 100 : 0;
+    const kcalGlic = gGlicose * 3.4;
+    const volGlobal24h = volTotal + ev;
+
+    document.getElementById('metricasExtras').innerHTML = `
+      <span>Glicose total: ${fmt(gGlicose, 1)} g (${fmt(kcalGlic, 0)} kcal)</span>
+      <span>Concentração final glicose: ${fmt(concGlic, 1)}%</span>
+      <span>Volume hídrico global (Bolsa + EV): ${fmt(volGlobal24h, 0)} mL/dia</span>
+    `;
+
+    const alerta = document.getElementById('alertaBox');
+    alerta.className = 'alert';
+    alerta.innerHTML = '';
+
+    if (oh < 0 || volTotal < 0) {
+      alerta.className = 'alert danger';
+      alerta.innerHTML = `<strong>Atenção:</strong> O volume EV previsto nas próximas 24h (${fmt(ev, 0)} mL) ultrapassa a meta hídrica escolhida (${meta}% = ${fmt(pCal * meta, 0)} mL). Ajuste a meta hídrica ou revise as diluições.`;
+    } else if (vBase < 0 || vGh < 0) {
+      alerta.className = 'alert danger';
+      alerta.innerHTML = `<strong>Volume negativo na diluição (${vBase < 0 ? state.base.label : state.gh.label}):</strong> A VIG (${fmt(vig, 1)}) exige mais glicose do que cabe no volume residual. Tente mudar o <strong>Soro Base para AD ou SF 0,9% (0%)</strong> ou reduzir a VIG.`;
+    } else if (concGlic > 12.5) {
+      alerta.className = 'alert warn';
+      alerta.innerHTML = `<strong>Concentração de glicose de ${fmt(concGlic, 1)}%:</strong> Valores acima de 12,5% geralmente requerem acesso venoso central (risco de flebite em acesso periférico).`;
+    } else if (vig > 12) {
+      alerta.className = 'alert warn';
+      alerta.innerHTML = `<strong>VIG elevada (${fmt(vig, 1)} mg/100kcal/min):</strong> Acima da faixa habitual (4 a 12). Conferir necessidade clínica e controle glicêmico.`;
+    }
+
+    const linhas = [
+      `${state.base.label} — ${fmt(vBase, 1)} mL`,
+      `${state.gh.label} — ${fmt(vGh, 1)} mL`,
+      `${state.nacl.label} — ${fmt(vNa, 1)} mL`,
+      `${state.kcl.label} — ${fmt(vK, 1)} mL`
+    ];
+    if (vCa > 0) linhas.push(`${state.ca.label} — ${fmt(vCa, 1)} mL`);
+    if (vMg > 0) linhas.push(`${state.mg.label} — ${fmt(vMg, 1)} mL`);
+    linhas.push(`EV em BIC a ${fmt(volTotal / 24, 1)} mL/h (Volume total: ${fmt(volTotal, 0)} mL em 24h)`);
+
+    document.getElementById('txtPrescricao').textContent = linhas.join('\n');
+
+    document.getElementById('txtParametros').textContent =
+      `Peso real: ${fmt(peso, 1)} kg | Peso calórico Holliday: ${fmt(pCal, 1)} | Meta: ${fmt(meta, 0)}% | EV 24h: ${fmt(ev, 0)} mL\n` +
+      `OH ${fmt(oh, 1)}, VIG ${fmt(vig, 1)}, NA ${fmt(na, 1)}, K ${fmt(k, 1)}, CA ${fmt(ca, 0)}, MG ${fmt(mg, 2)}`;
+  }
+
+  function resetarFormulario() {
+    document.getElementById('pesoReal').value = 10;
+    document.getElementById('evTotal').value = 0;
+    document.getElementById('metaHidrica').value = 100;
+    document.getElementById('vig').value = 4;
+    document.getElementById('naDose').value = 2;
+    document.getElementById('kDose').value = 1;
+    document.getElementById('caDose').value = 0;
+    document.getElementById('mgDose').value = 0;
+    aoMudarHolliday();
+  }
+
+  function copiarTexto(id, btn) {
+    const texto = document.getElementById(id).textContent;
+    navigator.clipboard.writeText(texto).then(() => {
+      const orig = btn.textContent;
+      btn.textContent = 'Copiado!';
+      setTimeout(() => { btn.textContent = orig; }, 1500);
+    });
+  }
+
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('.chip-btn');
+    if (!btn) return;
+
+    if (btn.dataset.peso) {
+      document.getElementById('pesoReal').value = btn.dataset.peso;
+      aoMudarHolliday();
+      return;
+    }
+    if (btn.dataset.meta) {
+      document.getElementById('metaHidrica').value = btn.dataset.meta;
+      aoMudarHolliday();
+      return;
+    }
+    const groupEl = btn.closest('[data-group]');
+    if (groupEl) {
+      const grp = groupEl.dataset.group;
+      groupEl.querySelectorAll('.chip-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state[grp] = { val: parseFloat(btn.dataset.val), label: btn.dataset.label };
+      calcularSolucao();
+    }
+  });
+
+  aoMudarHolliday();
+</script>
+</body>
+</html>
